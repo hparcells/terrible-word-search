@@ -16,34 +16,13 @@ const cutiveMono = cutiveMonoFont({
 export const metadata: Metadata = {
   title: 'Terrible Word Search Generator',
   description: 'Create terrible word searches with ease.',
-  manifest: '/manifest.json',
+  manifest: '/site.webmanifest',
   icons: {
-    shortcut: '/favicon.ico',
     icon: [
-      { url: '/favicon.ico', sizes: '16x16 32x32 64x64' },
-      { url: '/favicon-192.png', type: 'image/png', sizes: '196x196' },
-      { url: '/favicon-160.png', type: 'image/png', sizes: '160x160' },
-      { url: '/favicon-96.png', type: 'image/png', sizes: '96x96' },
-      { url: '/favicon-64.png', type: 'image/png', sizes: '64x64' },
-      { url: '/favicon-32.png', type: 'image/png', sizes: '32x32' },
-      { url: '/favicon-16.png', type: 'image/png', sizes: '16x16' }
+      { url: '/favicon-32x32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon-16x16.png', type: 'image/png', sizes: '16x16' }
     ],
-    apple: [
-      { url: '/favicon-57.png' },
-      { url: '/favicon-114.png', sizes: '114x114' },
-      { url: '/favicon-72.png', sizes: '72x72' },
-      { url: '/favicon-144.png', sizes: '144x144' },
-      { url: '/favicon-60.png', sizes: '60x60' },
-      { url: '/favicon-120.png', sizes: '120x120' },
-      { url: '/favicon-76.png', sizes: '76x76' },
-      { url: '/favicon-152.png', sizes: '152x152' },
-      { url: '/favicon-180.png', sizes: '180x180' }
-    ]
-  },
-  other: {
-    'msapplication-TileColor': '#FFFFFF',
-    'msapplication-TileImage': '/favicon-144.png',
-    'msapplication-config': '/browserconfig.xml'
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180' }
   }
 };
 
