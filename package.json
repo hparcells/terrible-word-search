@@ -33,6 +33,7 @@
     "jest": "^30.5.2",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.177.0"
   }
 }
