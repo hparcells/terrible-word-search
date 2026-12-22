@@ -5,9 +5,6 @@ interface SolutionHighlightProps {
   grid: string[][];
 }
 
-/**
- * A line through the word, to be placed behind a grid of the same size.
- */
 function SolutionHighlight({ word, grid }: SolutionHighlightProps) {
   const location = findWord(grid, word);
 
@@ -17,7 +14,6 @@ function SolutionHighlight({ word, grid }: SolutionHighlightProps) {
 
   const { start, end } = location;
 
-  // Percentages keep the line on the middle of the cells, whatever their size.
   function getX(x: number) {
     return `${((x + 0.5) / grid[0].length) * 100}%`;
   }
@@ -35,8 +31,8 @@ function SolutionHighlight({ word, grid }: SolutionHighlightProps) {
         y1={getY(start.y)}
         x2={getX(end.x)}
         y2={getY(end.y)}
-        strokeWidth={15}
         strokeLinecap='round'
+        strokeWidth={16}
         className='stroke-yellow-300'
       />
     </svg>

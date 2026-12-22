@@ -11,8 +11,8 @@ interface WordSearchDisplayProps {
 
 function WordSearchDisplay({ word, grid, isSolutionShown }: WordSearchDisplayProps) {
   return (
-    <div className='flex justify-center'>
-      <div className='m-4 bg-white'>
+    <div className='m-4 overflow-x-auto'>
+      <div className='mx-auto w-fit bg-white'>
         {/* This element is what gets exported as an image. */}
         <div
           id='wordsearch'

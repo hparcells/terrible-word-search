@@ -11,7 +11,7 @@ function LetterGrid({ grid }: LetterGridProps) {
             {row.map((letter, letterIndex) => (
               <td
                 key={letterIndex}
-                className='px-0.5 text-center'
+                className='size-5 min-w-5 text-center leading-0'
               >
                 {letter}
               </td>

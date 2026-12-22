@@ -33,12 +33,9 @@ interface EmptyCell {
   options: string[];
 }
 
-/** Give up on generating after this long. */
 const TIME_LIMIT_MS = 15000;
-/** How long to work before letting the browser handle input and repaint. */
 const SLICE_DURATION_MS = 50;
 
-// Direction vectors as [dx, dy]
 const DIRECTION_VECTORS: Record<Direction, Vector> = {
   UP: [0, -1],
   UP_RIGHT: [1, -1],
@@ -52,8 +49,6 @@ const DIRECTION_VECTORS: Record<Direction, Vector> = {
 
 const ALL_DIRECTIONS = Object.values(DIRECTION_VECTORS);
 
-// Every line through the grid is covered once by these four directions. The
-// other four are handled by also looking for the reversed word.
 const CANONICAL_DIRECTIONS: Vector[] = [
   [1, 0],
   [0, 1],
@@ -61,10 +56,6 @@ const CANONICAL_DIRECTIONS: Vector[] = [
   [-1, 1]
 ];
 
-/**
- * Whether `target` can be read starting at (x, y) and going along (dx, dy).
- * Out of bounds and empty cells never match.
- */
 function matchesAt(grid: Grid, target: string, x: number, y: number, [dx, dy]: Vector): boolean {
   const endY = y + dy * (target.length - 1);
 
@@ -81,9 +72,6 @@ function matchesAt(grid: Grid, target: string, x: number, y: number, [dx, dy]: V
   return true;
 }
 
-/**
- * Count how many times any of the targets appear in the grid.
- */
 function countOccurrences(grid: Grid, targets: string[]): number {
   let count = 0;
 
@@ -98,9 +86,6 @@ function countOccurrences(grid: Grid, targets: string[]): number {
   return count;
 }
 
-/**
- * Find the first and last letters of a word in a grid, or null if it isn't there.
- */
 export function findWord(grid: string[][], word: string): WordLocation | null {
   for (const direction of ALL_DIRECTIONS) {
     const [dx, dy] = direction;
@@ -120,10 +105,6 @@ export function findWord(grid: string[][], word: string): WordLocation | null {
   return null;
 }
 
-/**
- * Whether placing `letter` in the empty cell (x, y) would complete another
- * occurrence of the word. Only looks at lines which pass through the cell.
- */
 function wouldCreateOccurrence(
   grid: Grid,
   x: number,
@@ -152,9 +133,6 @@ function wouldCreateOccurrence(
   return createsOccurrence;
 }
 
-/**
- * Get a shuffled copy of an array using Fisher-Yates.
- */
 function shuffle<T>(array: T[]): T[] {
   const shuffled = [...array];
 
@@ -166,9 +144,6 @@ function shuffle<T>(array: T[]): T[] {
   return shuffled;
 }
 
-/**
- * Find every position and direction where the word fits in the grid.
- */
 function getValidPlacements(word: string, width: number, height: number): WordSearchAnswer[] {
   const placements: WordSearchAnswer[] = [];
 
@@ -198,9 +173,6 @@ function placeWord(grid: Grid, word: string, { x, y, direction }: WordSearchAnsw
   }
 }
 
-/**
- * Find the cell with the fewest safe letters, or null if there are no cells.
- */
 function findMostConstrainedCell(emptyCells: Map<number, EmptyCell>): EmptyCell | null {
   let mostConstrained: EmptyCell | null = null;
 
@@ -213,16 +185,6 @@ function findMostConstrainedCell(emptyCells: Map<number, EmptyCell>): EmptyCell 
   return mostConstrained;
 }
 
-/**
- * Fill every empty cell with letters from the word without creating another
- * occurrence of it. Returns false if it reaches a cell with no safe letter.
- *
- * Always fills the cell with the fewest safe letters next. The safe letters of
- * each cell are cached, as filling a cell only affects the cells in line with
- * it that are less than a word's length away.
- *
- * This yields wherever it's fine to pause. See `runInSlices`.
- */
 function* fillGrid(grid: Grid, letters: string[], targets: string[]): Generator<void, boolean> {
   const width = grid[0].length;
   const emptyCells = new Map<number, EmptyCell>();
@@ -240,7 +202,6 @@ function* fillGrid(grid: Grid, letters: string[], targets: string[]): Generator<
         const ny = y + dy * step;
         const neighbor = emptyCells.get(ny * width + nx);
 
-        // Going past the side of the grid gives the key of a cell in another row.
         if (neighbor?.x === nx) {
           neighbor.options = getSafeLetters(nx, ny);
         }
@@ -273,17 +234,11 @@ function* fillGrid(grid: Grid, letters: string[], targets: string[]): Generator<
 
   return true;
 }
-
-/**
- * Try placements in a random order until one can be filled. Returns null if
- * none of them can.
- */
 function* findWordSearch({
   word,
   size: { width, height }
 }: WordSearchGenerationOptions): Generator<void, WordSearchResult | null> {
   const letters = Array.from(new Set(word));
-  // A palindrome reads the same both ways, so only look for it once.
   const reversed = word.split('').reverse().join('');
   const targets = word === reversed ? [word] : [word, reversed];
 
@@ -296,7 +251,6 @@ function* findWordSearch({
     if (isFilled && countOccurrences(grid, targets) === 1) {
       return {
         grid: grid as string[][],
-        // The answer is 1-indexed.
         answer: { x: placement.x + 1, y: placement.y + 1, direction: placement.direction }
       };
     }
@@ -305,10 +259,6 @@ function* findWordSearch({
   return null;
 }
 
-/**
- * Run a task to completion, pausing now and then so the page stays responsive.
- * Rejects with `timeoutMessage` if it isn't done by the deadline.
- */
 async function runInSlices<T>(
   task: Generator<void, T>,
   deadline: number,
@@ -352,13 +302,6 @@ function validateOptions({ word, size: { width, height } }: WordSearchGeneration
   }
 }
 
-/**
- * Generate a terrible word search: one word, hidden exactly once, surrounded
- * by nothing but its own letters.
- *
- * Rejects if the options are invalid, or if no word search is found within the
- * time limit.
- */
 export async function generateTerribleWordSearch(
   options: WordSearchGenerationOptions
 ): Promise<WordSearchResult> {
