@@ -1,31 +1,14 @@
-body {
-  background-color: #d4d4d4;
+@import 'tailwindcss';
+
+@theme inline {
+  --font-cutive: var(--font-cutive-mono), monospace;
 }
 
-#error {
-  color: #a00000;
-}
-
-#wordsearch-wrapper-wrapper {
-  display: flex;
-  justify-content: center;
-}
-#wordsearch-wrapper {
-  margin: 1em;
-  padding: 1em;
-
-  background-color: #ffffff;
-  
-}
-#wordsearch {
-  display: inline-flex;
-  align-items: center;
-  flex-direction: column;
-  
-  font-family: var(--font-cutive-mono), monospace;
-}
-#wordsearch-word {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* This has to be in a layer, otherwise it overrides Tailwind's spacing classes. */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 }

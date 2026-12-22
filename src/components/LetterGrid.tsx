@@ -9,7 +9,12 @@ function LetterGrid({ grid }: LetterGridProps) {
         {grid.map((row, rowIndex) => (
           <tr key={rowIndex}>
             {row.map((letter, letterIndex) => (
-              <td key={letterIndex}>{letter}</td>
+              <td
+                key={letterIndex}
+                className='px-0.5 text-center'
+              >
+                {letter}
+              </td>
             ))}
           </tr>
         ))}

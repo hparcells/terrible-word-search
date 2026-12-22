@@ -6,21 +6,21 @@ interface ActionButtonsProps {
 
 function ActionButtons({ isGenerating, onGenerate, onExport }: ActionButtonsProps) {
   return (
-    <>
+    <div className='mt-2 flex gap-1'>
       <button
         onClick={onGenerate}
         disabled={isGenerating}
-        style={{ marginTop: '5px' }}
+        className='rounded border border-neutral-500 bg-neutral-100 px-2 py-0.5 enabled:cursor-pointer enabled:hover:bg-white disabled:opacity-50'
       >
         {isGenerating ? 'Generating...' : 'Generate'}
       </button>
       <button
         onClick={onExport}
-        style={{ marginTop: '5px' }}
+        className='rounded border border-neutral-500 bg-neutral-100 px-2 py-0.5 enabled:cursor-pointer enabled:hover:bg-white disabled:opacity-50'
       >
         Export as Image
       </button>
-    </>
+    </div>
   );
 }
 

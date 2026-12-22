@@ -78,8 +78,8 @@ function App() {
       />
       {error ? (
         <p
-          id='error'
           role='alert'
+          className='mt-2 text-red-800'
         >
           {error}
         </p>

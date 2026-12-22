@@ -29,38 +29,35 @@ function OptionsForm({ options, onChange }: OptionsFormProps) {
   }
 
   return (
-    <>
-      <div>
-        <span>
-          Word:{' '}
-          <input
-            type='text'
-            value={word}
-            onChange={handleWordChange}
-          />
-        </span>
-      </div>
-      <div>
-        <span>
-          Width:{' '}
-          <input
-            type='number'
-            value={size.width}
-            onChange={handleWidthChange}
-          />
-        </span>
-      </div>
-      <div>
-        <span>
-          Height:{' '}
-          <input
-            type='number'
-            value={size.height}
-            onChange={handleHeightChange}
-          />
-        </span>
-      </div>
-    </>
+    <div className='flex flex-col items-start gap-1'>
+      <label>
+        Word:{' '}
+        <input
+          className='w-44 rounded border border-neutral-500 bg-white px-1'
+          type='text'
+          value={word}
+          onChange={handleWordChange}
+        />
+      </label>
+      <label>
+        Width:{' '}
+        <input
+          className='w-44 rounded border border-neutral-500 bg-white px-1'
+          type='number'
+          value={size.width}
+          onChange={handleWidthChange}
+        />
+      </label>
+      <label>
+        Height:{' '}
+        <input
+          className='w-44 rounded border border-neutral-500 bg-white px-1'
+          type='number'
+          value={size.height}
+          onChange={handleHeightChange}
+        />
+      </label>
+    </div>
   );
 }
 

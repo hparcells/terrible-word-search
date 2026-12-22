@@ -9,15 +9,18 @@ interface WordSearchDisplayProps {
 
 function WordSearchDisplay({ word, grid }: WordSearchDisplayProps) {
   return (
-    <div id='wordsearch-wrapper-wrapper'>
-      <div id='wordsearch-wrapper'>
+    <div className='flex justify-center'>
+      <div className='m-4 bg-white'>
         {/* This element is what gets exported as an image. */}
-        <div id='wordsearch'>
+        <div
+          id='wordsearch'
+          className='flex flex-col items-center gap-4 p-4 font-cutive'
+        >
           {grid.length === 0 ? null : <p>{capitalize(word.toLowerCase())} word search.</p>}
           <LetterGrid grid={grid} />
           {word ? (
-            <div id='wordsearch-word'>
-              <p style={{ marginBottom: '-12px' }}>Words to find:</p>
+            <div className='flex flex-col items-center'>
+              <p>Words to find:</p>
               <p>{word}</p>
             </div>
           ) : null}

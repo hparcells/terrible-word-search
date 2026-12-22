@@ -10,7 +10,6 @@ const cutiveMono = cutiveMonoFont({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-cutive-mono',
-  // The generated fallback isn't monospaced, so use the one in the CSS instead.
   adjustFontFallback: false
 });
 
@@ -62,7 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang='en'
       className={cutiveMono.variable}
     >
-      <body>
+      <body className='bg-neutral-300 p-2'>
         <noscript>You need to enable JavaScript to run this app.</noscript>
         {children}
         {googleAnalyticsId ? <GoogleAnalytics gaId={googleAnalyticsId} /> : null}
