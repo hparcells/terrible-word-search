@@ -22,6 +22,11 @@ export interface WordSearchResult {
   answer: WordSearchAnswer;
 }
 
+export interface WordLocation {
+  start: { x: number; y: number };
+  end: { x: number; y: number };
+}
+
 interface EmptyCell {
   x: number;
   y: number;
@@ -91,6 +96,28 @@ function countOccurrences(grid: Grid, targets: string[]): number {
   }
 
   return count;
+}
+
+/**
+ * Find the first and last letters of a word in a grid, or null if it isn't there.
+ */
+export function findWord(grid: string[][], word: string): WordLocation | null {
+  for (const direction of ALL_DIRECTIONS) {
+    const [dx, dy] = direction;
+
+    for (let y = 0; y < grid.length; y++) {
+      for (let x = 0; x < grid[y].length; x++) {
+        if (matchesAt(grid, word, x, y, direction)) {
+          return {
+            start: { x, y },
+            end: { x: x + dx * (word.length - 1), y: y + dy * (word.length - 1) }
+          };
+        }
+      }
+    }
+  }
+
+  return null;
 }
 
 /**

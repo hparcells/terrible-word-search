@@ -6,6 +6,7 @@ import { saveAs } from 'file-saver';
 
 import ActionButtons from './ActionButtons';
 import OptionsForm, { Options } from './OptionsForm';
+import SolutionCheckbox from './SolutionCheckbox';
 import WordSearchDisplay from './WordSearchDisplay';
 
 import { defaultWordSearch } from '../utils/default-word-search';
@@ -24,6 +25,7 @@ function App() {
   const [options, setOptions] = useStoredState('word-search-options', defaultOptions);
   const [wordsearch, setWordsearch] = useStoredState('word-search-state', defaultWordSearch);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isSolutionShown, setIsSolutionShown] = useState(false);
   const [error, setError] = useState('');
 
   async function handleGenerate() {
@@ -76,6 +78,10 @@ function App() {
         onGenerate={handleGenerate}
         onExport={handleExport}
       />
+      <SolutionCheckbox
+        isChecked={isSolutionShown}
+        onChange={setIsSolutionShown}
+      />
       {error ? (
         <p
           role='alert'
@@ -87,6 +93,7 @@ function App() {
       <WordSearchDisplay
         word={wordsearch.word}
         grid={wordsearch.wordsearch}
+        isSolutionShown={isSolutionShown}
       />
     </div>
   );

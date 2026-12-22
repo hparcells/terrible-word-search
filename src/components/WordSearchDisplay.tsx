@@ -1,13 +1,15 @@
 import { capitalize } from '@reverse/string';
 
 import LetterGrid from './LetterGrid';
+import SolutionHighlight from './SolutionHighlight';
 
 interface WordSearchDisplayProps {
   word: string;
   grid: string[][];
+  isSolutionShown: boolean;
 }
 
-function WordSearchDisplay({ word, grid }: WordSearchDisplayProps) {
+function WordSearchDisplay({ word, grid, isSolutionShown }: WordSearchDisplayProps) {
   return (
     <div className='flex justify-center'>
       <div className='m-4 bg-white'>
@@ -17,7 +19,17 @@ function WordSearchDisplay({ word, grid }: WordSearchDisplayProps) {
           className='flex flex-col items-center gap-4 p-4 font-cutive'
         >
           {grid.length === 0 ? null : <p>{capitalize(word.toLowerCase())} word search.</p>}
-          <LetterGrid grid={grid} />
+          <div className='relative'>
+            {isSolutionShown ? (
+              <SolutionHighlight
+                word={word}
+                grid={grid}
+              />
+            ) : null}
+            <div className='relative'>
+              <LetterGrid grid={grid} />
+            </div>
+          </div>
           {word ? (
             <div className='flex flex-col items-center'>
               <p>Words to find:</p>

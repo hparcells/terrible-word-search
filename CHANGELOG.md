@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Some basic styling.
 - Export button to export current word search as an image.
+- Checkbox to highlight the solution.
 ### Changed
 - Migrated from Create React App to Next.js.
 ### Removed
