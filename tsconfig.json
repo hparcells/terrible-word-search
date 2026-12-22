@@ -11,6 +11,9 @@
         "name": "typescript-tslint-plugin"
       }
     ],
+    "types": [
+      "node"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "esModuleInterop": true,

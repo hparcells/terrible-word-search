@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { connect } from 'react-redux';
 import { capitalize } from '@reverse/string';
 import ReactGA from 'react-ga';
@@ -8,7 +8,7 @@ import { saveAs } from 'file-saver';
 import { Store } from '../store';
 import { changeWord, changeWidth, changeHeight, generate } from '../actions';
 import { WordSearchOptions } from '../reducers/word-search-options';
-import { WordSearchGenerationOptions } from '../reducers/word-search-state';
+import { generateTerribleWordSearch } from '../utils/word-search-generator';
 
 import '../styles/index.css';
 
@@ -20,9 +20,12 @@ function App(
     changeWord: (word: string) => void,
     changeWidth: (width: number) => void,
     changeHeight: (height: number) => void,
-    generate: (options: WordSearchGenerationOptions) => void
+    generate: (word: string, wordsearch: string[][]) => void
   }
 ) {
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState('');
+
   function handleWordChange(event: any) {
     changeWord(event.target.value);
   }
@@ -32,14 +35,28 @@ function App(
   function handleHeightChange(event: any) {
     changeHeight(event.target.value);
   }
-  function handleGenerate() {
-    generate({
-      word: options.word,
-      size: {
-        width: options.size.width,
-        height: options.size.height
-      }
-    });
+  async function handleGenerate() {
+    const { word, size } = options;
+
+    setError('');
+    setIsGenerating(true);
+
+    try {
+      // The inputs give us strings, so convert the size to numbers.
+      const { grid } = await generateTerribleWordSearch({
+        word,
+        size: {
+          width: Number(size.width),
+          height: Number(size.height)
+        }
+      });
+
+      generate(word, grid);
+    }catch(error) {
+      setError(error.message);
+    }
+
+    setIsGenerating(false);
   }
   function handleExport() {
     const domNode = document.getElementById('wordsearch');
@@ -66,8 +83,11 @@ function App(
       <div>
         <span>Height: <input type='number' value={options.size.height} onChange={handleHeightChange} /></span>
       </div>
-      <button onClick={handleGenerate} style={{ marginTop: '5px' }}>Generate</button>
+      <button onClick={handleGenerate} disabled={isGenerating} style={{ marginTop: '5px' }}>
+        {isGenerating ? 'Generating...' : 'Generate'}
+      </button>
       <button onClick={handleExport} style={{ marginTop: '5px' }}>Export as Image</button>
+      {error ? <p id='error' role='alert'>{error}</p> : null}
 
       <div id='wordsearch-wrapper-wrapper'>
         <div id='wordsearch-wrapper'>

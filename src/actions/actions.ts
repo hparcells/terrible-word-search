@@ -1,16 +1,15 @@
-import { WordSeachOptionsActionObject, WordSearchStateActionObject } from './action-types';
-import { WordSearchGenerationOptions } from '../reducers/word-search-state';
+import { WordSearchOptionsActionObject, WordSearchStateActionObject } from './action-types';
 
-export function changeWord(word: string): WordSeachOptionsActionObject {
+export function changeWord(word: string): WordSearchOptionsActionObject {
   return { type: 'CHANGE_WORD', word };
 }
-export function changeWidth(width: number): WordSeachOptionsActionObject {
+export function changeWidth(width: number): WordSearchOptionsActionObject {
   return { type: 'CHANGE_WIDTH', width };
 }
-export function changeHeight(height: number): WordSeachOptionsActionObject {
+export function changeHeight(height: number): WordSearchOptionsActionObject {
   return { type: 'CHANGE_HEIGHT', height };
 }
 
-export function generate(options: WordSearchGenerationOptions): WordSearchStateActionObject {
-  return { type: 'GENERATE', options };
+export function generate(word: string, wordsearch: string[][]): WordSearchStateActionObject {
+  return { type: 'GENERATE', word, wordsearch };
 }

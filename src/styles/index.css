@@ -4,6 +4,10 @@ body {
   background-color: #d4d4d4;
 }
 
+#error {
+  color: #a00000;
+}
+
 #wordsearch-wrapper-wrapper {
   display: flex;
   justify-content: center;

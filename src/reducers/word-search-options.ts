@@ -1,6 +1,6 @@
 import syncReducer from 'sync-reducer';
 
-import { WordSeachOptionsActionObject } from '../actions';
+import { WordSearchOptionsActionObject } from '../actions';
 
 export interface WordSearchSize {
   width: number;
@@ -19,7 +19,7 @@ const initialState: WordSearchOptions = {
   }
 };
 
-function wordSearchOptionsReducer(state: WordSearchOptions = initialState, action: WordSeachOptionsActionObject) {
+function wordSearchOptionsReducer(state: WordSearchOptions = initialState, action: WordSearchOptionsActionObject) {
   if(action.type === 'CHANGE_WORD') {
     const newState = { ...state };
 
