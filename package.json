@@ -16,10 +16,7 @@
     "react": "^16.11.0",
     "react-dom": "^16.11.0",
     "react-ga": "^2.7.0",
-    "react-redux": "^7.1.1",
     "react-scripts": "3.2.0",
-    "redux": "^4.0.4",
-    "sync-reducer": "^2.0.4",
     "typescript": "3.6.4"
   },
   "scripts": {
@@ -45,7 +42,6 @@
   },
   "devDependencies": {
     "@types/file-saver": "^2.0.1",
-    "@types/react-redux": "^7.1.5",
     "eslint": "^6.1.0",
     "prettier": "^1.18.2",
     "tslint": "^5.20.0",

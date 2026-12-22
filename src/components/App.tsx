@@ -1,39 +1,49 @@
 import React, { useState } from 'react';
-import { connect } from 'react-redux';
 import { capitalize } from '@reverse/string';
 import ReactGA from 'react-ga';
 import domToImage from 'dom-to-image';
 import { saveAs } from 'file-saver';
 
-import { Store } from '../store';
-import { changeWord, changeWidth, changeHeight, generate } from '../actions';
-import { WordSearchOptions } from '../reducers/word-search-options';
+import { defaultWordSearch } from '../utils/default-word-search';
+import { useStoredState } from '../utils/use-stored-state';
 import { generateTerribleWordSearch } from '../utils/word-search-generator';
 
 import '../styles/index.css';
 
-function App(
-  { options, wordsearch, changeWord, changeWidth, changeHeight, generate }:
-  {
-    options: WordSearchOptions,
-    wordsearch: { wordsearch: string[][], word: string },
-    changeWord: (word: string) => void,
-    changeWidth: (width: number) => void,
-    changeHeight: (height: number) => void,
-    generate: (word: string, wordsearch: string[][]) => void
+interface Options {
+  word: string;
+  // The inputs give us strings, which are converted when generating.
+  size: {
+    width: number | string;
+    height: number | string;
+  };
+}
+
+const defaultOptions: Options = {
+  word: '',
+  size: {
+    width: 25,
+    height: 20
   }
-) {
+};
+
+function App() {
+  const [options, setOptions] = useStoredState('word-search-options', defaultOptions);
+  const [wordsearch, setWordsearch] = useStoredState('word-search-state', defaultWordSearch);
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState('');
 
   function handleWordChange(event: any) {
-    changeWord(event.target.value);
+    // Capitalize the word, and remove spaces and symbols.
+    const word = event.target.value.toUpperCase().replace(/\W/g, '');
+
+    setOptions({ ...options, word });
   }
   function handleWidthChange(event: any) {
-    changeWidth(event.target.value);
+    setOptions({ ...options, size: { ...options.size, width: event.target.value } });
   }
   function handleHeightChange(event: any) {
-    changeHeight(event.target.value);
+    setOptions({ ...options, size: { ...options.size, height: event.target.value } });
   }
   async function handleGenerate() {
     const { word, size } = options;
@@ -42,7 +52,6 @@ function App(
     setIsGenerating(true);
 
     try {
-      // The inputs give us strings, so convert the size to numbers.
       const { grid } = await generateTerribleWordSearch({
         word,
         size: {
@@ -51,7 +60,7 @@ function App(
         }
       });
 
-      generate(word, grid);
+      setWordsearch({ word, wordsearch: grid });
     }catch(error) {
       setError(error.message);
     }
@@ -130,18 +139,7 @@ function App(
   );
 }
 
-const mapStateToProps = (state: Store) => ({
-  options: state.options,
-  wordsearch: state.wordsearch
-});
-const mapDispatchToProps = {
-  changeWord,
-  changeWidth,
-  changeHeight,
-  generate
-};
-
 ReactGA.initialize('UA-134185568-6');
 ReactGA.pageview('/');
 
-export default connect(mapStateToProps, mapDispatchToProps)(App);
+export default App;
