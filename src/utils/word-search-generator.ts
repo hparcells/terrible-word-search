@@ -1,6 +1,7 @@
-type Direction = 'UP' | 'UP_RIGHT' | 'RIGHT' | 'DOWN_RIGHT' | 'DOWN' | 'DOWN_LEFT' | 'LEFT' | 'UP_LEFT';
+type Direction =
+  'UP' | 'UP_RIGHT' | 'RIGHT' | 'DOWN_RIGHT' | 'DOWN' | 'DOWN_LEFT' | 'LEFT' | 'UP_LEFT';
 type Vector = [number, number];
-type Grid = Array<Array<string | null>>;
+type Grid = (string | null)[][];
 
 export interface WordSearchGenerationOptions {
   word: string;
@@ -30,35 +31,44 @@ interface EmptyCell {
 /** Give up on generating after this long. */
 const TIME_LIMIT_MS = 15000;
 /** How long to work before letting the browser handle input and repaint. */
-const YIELD_INTERVAL_MS = 50;
+const SLICE_DURATION_MS = 50;
 
 // Direction vectors as [dx, dy]
 const DIRECTION_VECTORS: Record<Direction, Vector> = {
-  UP:         [ 0, -1],
-  UP_RIGHT:   [ 1, -1],
-  RIGHT:      [ 1,  0],
-  DOWN_RIGHT: [ 1,  1],
-  DOWN:       [ 0,  1],
-  DOWN_LEFT:  [-1,  1],
-  LEFT:       [-1,  0],
-  UP_LEFT:    [-1, -1]
+  UP: [0, -1],
+  UP_RIGHT: [1, -1],
+  RIGHT: [1, 0],
+  DOWN_RIGHT: [1, 1],
+  DOWN: [0, 1],
+  DOWN_LEFT: [-1, 1],
+  LEFT: [-1, 0],
+  UP_LEFT: [-1, -1]
 };
 
 const ALL_DIRECTIONS = Object.values(DIRECTION_VECTORS);
 
 // Every line through the grid is covered once by these four directions. The
 // other four are handled by also looking for the reversed word.
-const CANONICAL_DIRECTIONS: Vector[] = [[1, 0], [0, 1], [1, 1], [-1, 1]];
+const CANONICAL_DIRECTIONS: Vector[] = [
+  [1, 0],
+  [0, 1],
+  [1, 1],
+  [-1, 1]
+];
 
 /**
  * Whether `target` can be read starting at (x, y) and going along (dx, dy).
  * Out of bounds and empty cells never match.
  */
 function matchesAt(grid: Grid, target: string, x: number, y: number, [dx, dy]: Vector): boolean {
-  for(let i = 0; i < target.length; i++) {
-    const row = grid[y + dy * i];
+  const endY = y + dy * (target.length - 1);
 
-    if(!row || row[x + dx * i] !== target[i]) {
+  if (y < 0 || y >= grid.length || endY < 0 || endY >= grid.length) {
+    return false;
+  }
+
+  for (let i = 0; i < target.length; i++) {
+    if (grid[y + dy * i][x + dx * i] !== target[i]) {
       return false;
     }
   }
@@ -72,10 +82,10 @@ function matchesAt(grid: Grid, target: string, x: number, y: number, [dx, dy]: V
 function countOccurrences(grid: Grid, targets: string[]): number {
   let count = 0;
 
-  for(const direction of CANONICAL_DIRECTIONS) {
-    for(let y = 0; y < grid.length; y++) {
-      for(let x = 0; x < grid[y].length; x++) {
-        count += targets.filter(target => matchesAt(grid, target, x, y, direction)).length;
+  for (const direction of CANONICAL_DIRECTIONS) {
+    for (let y = 0; y < grid.length; y++) {
+      for (let x = 0; x < grid[y].length; x++) {
+        count += targets.filter((target) => matchesAt(grid, target, x, y, direction)).length;
       }
     }
   }
@@ -87,15 +97,21 @@ function countOccurrences(grid: Grid, targets: string[]): number {
  * Whether placing `letter` in the empty cell (x, y) would complete another
  * occurrence of the word. Only looks at lines which pass through the cell.
  */
-function wouldCreateOccurrence(grid: Grid, x: number, y: number, letter: string, targets: string[]): boolean {
+function wouldCreateOccurrence(
+  grid: Grid,
+  x: number,
+  y: number,
+  letter: string,
+  targets: string[]
+): boolean {
   grid[y][x] = letter;
 
-  const createsOccurrence = CANONICAL_DIRECTIONS.some(direction => {
+  const createsOccurrence = CANONICAL_DIRECTIONS.some((direction) => {
     const [dx, dy] = direction;
 
-    return targets.some(target => {
-      for(let back = 0; back < target.length; back++) {
-        if(matchesAt(grid, target, x - dx * back, y - dy * back, direction)) {
+    return targets.some((target) => {
+      for (let back = 0; back < target.length; back++) {
+        if (matchesAt(grid, target, x - dx * back, y - dy * back, direction)) {
           return true;
         }
       }
@@ -115,7 +131,7 @@ function wouldCreateOccurrence(grid: Grid, x: number, y: number, letter: string,
 function shuffle<T>(array: T[]): T[] {
   const shuffled = [...array];
 
-  for(let i = shuffled.length - 1; i > 0; i--) {
+  for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
@@ -129,15 +145,15 @@ function shuffle<T>(array: T[]): T[] {
 function getValidPlacements(word: string, width: number, height: number): WordSearchAnswer[] {
   const placements: WordSearchAnswer[] = [];
 
-  for(const direction of Object.keys(DIRECTION_VECTORS) as Direction[]) {
+  for (const direction of Object.keys(DIRECTION_VECTORS) as Direction[]) {
     const [dx, dy] = DIRECTION_VECTORS[direction];
 
-    for(let y = 0; y < height; y++) {
-      for(let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
         const endX = x + dx * (word.length - 1);
         const endY = y + dy * (word.length - 1);
 
-        if(endX >= 0 && endX < width && endY >= 0 && endY < height) {
+        if (endX >= 0 && endX < width && endY >= 0 && endY < height) {
           placements.push({ x, y, direction });
         }
       }
@@ -150,34 +166,24 @@ function getValidPlacements(word: string, width: number, height: number): WordSe
 function placeWord(grid: Grid, word: string, { x, y, direction }: WordSearchAnswer): void {
   const [dx, dy] = DIRECTION_VECTORS[direction];
 
-  for(let i = 0; i < word.length; i++) {
+  for (let i = 0; i < word.length; i++) {
     grid[y + dy * i][x + dx * i] = word[i];
   }
 }
 
 /**
- * Create a function to call regularly during generation. It throws once the
- * time limit is reached, and pauses now and then so the page stays responsive.
+ * Find the cell with the fewest safe letters, or null if there are no cells.
  */
-function createCheckpoint(word: string): () => Promise<void> | undefined {
-  const deadline = Date.now() + TIME_LIMIT_MS;
-  let lastYield = Date.now();
+function findMostConstrainedCell(emptyCells: Map<number, EmptyCell>): EmptyCell | null {
+  let mostConstrained: EmptyCell | null = null;
 
-  return () => {
-    const now = Date.now();
-
-    if(now >= deadline) {
-      throw new Error(`Took too long to generate a word search for "${word}". Try again, or use a smaller size or a different word.`);
+  for (const cell of emptyCells.values()) {
+    if (mostConstrained === null || cell.options.length < mostConstrained.options.length) {
+      mostConstrained = cell;
     }
-    if(now - lastYield < YIELD_INTERVAL_MS) {
-      return undefined;
-    }
+  }
 
-    return new Promise<void>(resolve => setTimeout(() => {
-      lastYield = Date.now();
-      resolve();
-    }, 0));
-  };
+  return mostConstrained;
 }
 
 /**
@@ -187,103 +193,80 @@ function createCheckpoint(word: string): () => Promise<void> | undefined {
  * Always fills the cell with the fewest safe letters next. The safe letters of
  * each cell are cached, as filling a cell only affects the cells in line with
  * it that are less than a word's length away.
+ *
+ * This yields wherever it's fine to pause. See `runInSlices`.
  */
-async function fillGrid(
-  grid: Grid,
-  letters: string[],
-  targets: string[],
-  checkpoint: () => Promise<void> | undefined
-): Promise<boolean> {
-  const getSafeLetters = (x: number, y: number) =>
-    letters.filter(letter => !wouldCreateOccurrence(grid, x, y, letter, targets));
-
+function* fillGrid(grid: Grid, letters: string[], targets: string[]): Generator<void, boolean> {
   const width = grid[0].length;
   const emptyCells = new Map<number, EmptyCell>();
 
-  for(let y = 0; y < grid.length; y++) {
-    await checkpoint();
-
-    for(let x = 0; x < width; x++) {
-      if(grid[y][x] === null) {
-        emptyCells.set(y * width + x, { x, y, options: getSafeLetters(x, y) });
-      }
-    }
+  function getSafeLetters(x: number, y: number) {
+    return letters.filter((letter) => !wouldCreateOccurrence(grid, x, y, letter, targets));
   }
-
-  while(emptyCells.size > 0) {
-    // Only wait when there is a pause, as awaiting for every cell is slow.
-    const pause = checkpoint();
-    if(pause) {
-      await pause;
-    }
-
-    let next: EmptyCell | undefined;
-    emptyCells.forEach(cell => {
-      if(!next || cell.options.length < next.options.length) {
-        next = cell;
-      }
-    });
-
-    const { x, y, options } = next as unknown as EmptyCell;
-    if(options.length === 0) {
-      return false;
-    }
-
+  function fillCell({ x, y, options }: EmptyCell) {
     grid[y][x] = options[Math.floor(Math.random() * options.length)];
     emptyCells.delete(y * width + x);
 
-    for(const [dx, dy] of ALL_DIRECTIONS) {
-      for(let step = 1; step < targets[0].length; step++) {
+    for (const [dx, dy] of ALL_DIRECTIONS) {
+      for (let step = 1; step < targets[0].length; step++) {
         const nx = x + dx * step;
         const ny = y + dy * step;
-        const neighbor = nx >= 0 && nx < width ? emptyCells.get(ny * width + nx) : undefined;
+        const neighbor = emptyCells.get(ny * width + nx);
 
-        if(neighbor) {
+        // Going past the side of the grid gives the key of a cell in another row.
+        if (neighbor?.x === nx) {
           neighbor.options = getSafeLetters(nx, ny);
         }
       }
     }
   }
 
+  for (let y = 0; y < grid.length; y++) {
+    yield;
+
+    for (let x = 0; x < width; x++) {
+      if (grid[y][x] === null) {
+        emptyCells.set(y * width + x, { x, y, options: getSafeLetters(x, y) });
+      }
+    }
+  }
+
+  let cell = findMostConstrainedCell(emptyCells);
+
+  while (cell) {
+    yield;
+
+    if (cell.options.length === 0) {
+      return false;
+    }
+
+    fillCell(cell);
+    cell = findMostConstrainedCell(emptyCells);
+  }
+
   return true;
 }
 
 /**
- * Generate a terrible word search: one word, hidden exactly once, surrounded
- * by nothing but its own letters.
- *
- * Tries placements in a random order until one can be filled. Rejects if the
- * options are invalid, or if no word search is found within the time limit.
+ * Try placements in a random order until one can be filled. Returns null if
+ * none of them can.
  */
-export async function generateTerribleWordSearch(options: WordSearchGenerationOptions): Promise<WordSearchResult> {
-  const { word, size: { width, height } } = options;
-
-  if(!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
-    throw new Error('The width and height must be whole numbers greater than zero.');
-  }
-  if(word.length < 3) {
-    throw new Error('The word must be at least three characters long.');
-  }
-  if(word.length > width && word.length > height) {
-    throw new Error('The word is too long to fit. Try a larger size.');
-  }
-
-  const letters = Array.from(new Set(word.split('')));
-  if(letters.length === 1) {
-    throw new Error('The word must have at least two different letters, otherwise it would appear more than once.');
-  }
-
+function* findWordSearch({
+  word,
+  size: { width, height }
+}: WordSearchGenerationOptions): Generator<void, WordSearchResult | null> {
+  const letters = Array.from(new Set(word));
   // A palindrome reads the same both ways, so only look for it once.
   const reversed = word.split('').reverse().join('');
   const targets = word === reversed ? [word] : [word, reversed];
 
-  const checkpoint = createCheckpoint(word);
-
-  for(const placement of shuffle(getValidPlacements(word, width, height))) {
-    const grid: Grid = Array.from({ length: height }, () => Array(width).fill(null));
+  for (const placement of shuffle(getValidPlacements(word, width, height))) {
+    const grid: Grid = Array.from({ length: height }, () => Array<string | null>(width).fill(null));
     placeWord(grid, word, placement);
 
-    if(await fillGrid(grid, letters, targets, checkpoint) && countOccurrences(grid, targets) === 1) {
+    const isFilled = yield* fillGrid(grid, letters, targets);
+
+    if (isFilled && countOccurrences(grid, targets) === 1) {
       return {
         grid: grid as string[][],
         // The answer is 1-indexed.
@@ -292,5 +275,80 @@ export async function generateTerribleWordSearch(options: WordSearchGenerationOp
     }
   }
 
-  throw new Error(`Could not generate a word search for "${word}". Try a different size or word.`);
+  return null;
+}
+
+/**
+ * Run a task to completion, pausing now and then so the page stays responsive.
+ * Rejects with `timeoutMessage` if it isn't done by the deadline.
+ */
+async function runInSlices<T>(
+  task: Generator<void, T>,
+  deadline: number,
+  timeoutMessage: string
+): Promise<T> {
+  const sliceEnd = Date.now() + SLICE_DURATION_MS;
+  let result = task.next();
+
+  while (!result.done && Date.now() < sliceEnd) {
+    result = task.next();
+  }
+
+  if (result.done) {
+    return result.value;
+  }
+  if (Date.now() >= deadline) {
+    throw new Error(timeoutMessage);
+  }
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
+  return runInSlices(task, deadline, timeoutMessage);
+}
+
+function validateOptions({ word, size: { width, height } }: WordSearchGenerationOptions): void {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
+    throw new Error('The width and height must be whole numbers greater than zero.');
+  }
+  if (word.length < 3) {
+    throw new Error('The word must be at least three characters long.');
+  }
+  if (word.length > width && word.length > height) {
+    throw new Error('The word is too long to fit. Try a larger size.');
+  }
+  if (new Set(word).size === 1) {
+    throw new Error(
+      'The word must have at least two different letters, otherwise it would appear more than once.'
+    );
+  }
+}
+
+/**
+ * Generate a terrible word search: one word, hidden exactly once, surrounded
+ * by nothing but its own letters.
+ *
+ * Rejects if the options are invalid, or if no word search is found within the
+ * time limit.
+ */
+export async function generateTerribleWordSearch(
+  options: WordSearchGenerationOptions
+): Promise<WordSearchResult> {
+  validateOptions(options);
+
+  const { word } = options;
+  const result = await runInSlices(
+    findWordSearch(options),
+    Date.now() + TIME_LIMIT_MS,
+    `Took too long to generate a word search for "${word}". Try again, or use a smaller size or a different word.`
+  );
+
+  if (!result) {
+    throw new Error(
+      `Could not generate a word search for "${word}". Try a different size or word.`
+    );
+  }
+
+  return result;
 }

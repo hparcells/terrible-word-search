@@ -7,10 +7,19 @@ interface ActionButtonsProps {
 function ActionButtons({ isGenerating, onGenerate, onExport }: ActionButtonsProps) {
   return (
     <>
-      <button onClick={onGenerate} disabled={isGenerating} style={{ marginTop: '5px' }}>
+      <button
+        onClick={onGenerate}
+        disabled={isGenerating}
+        style={{ marginTop: '5px' }}
+      >
         {isGenerating ? 'Generating...' : 'Generate'}
       </button>
-      <button onClick={onExport} style={{ marginTop: '5px' }}>Export as Image</button>
+      <button
+        onClick={onExport}
+        style={{ marginTop: '5px' }}
+      >
+        Export as Image
+      </button>
     </>
   );
 }

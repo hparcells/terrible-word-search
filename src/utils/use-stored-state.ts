@@ -14,17 +14,21 @@ function subscribe(listener: () => void) {
 }
 
 function readItem(key: string): string | null {
-  let item = items.get(key);
+  const cachedItem = items.get(key);
 
-  if(item === undefined) {
-    try {
-      item = localStorage.getItem(key);
-    }catch {
-      item = null;
-    }
-
-    items.set(key, item);
+  if (typeof cachedItem !== 'undefined') {
+    return cachedItem;
   }
+
+  let item: string | null = null;
+
+  try {
+    item = localStorage.getItem(key);
+  } catch {
+    // Storage is unavailable, so start with nothing saved.
+  }
+
+  items.set(key, item);
 
   return item;
 }
@@ -34,17 +38,23 @@ function writeItem(key: string, item: string) {
 
   try {
     localStorage.setItem(key, item);
-  }catch {
+  } catch {
     // Not being able to save shouldn't break the app.
   }
 
-  listeners.forEach(listener => listener());
+  listeners.forEach((listener) => {
+    listener();
+  });
 }
 
 function parseItem<T>(item: string | null, initialValue: T): T {
+  if (item === null) {
+    return initialValue;
+  }
+
   try {
-    return (item && JSON.parse(item)) || initialValue;
-  }catch {
+    return (JSON.parse(item) as T | null) ?? initialValue;
+  } catch {
     // There is invalid data in the storage.
     return initialValue;
   }
@@ -57,9 +67,18 @@ function parseItem<T>(item: string | null, initialValue: T): T {
  * with `initialValue`, then React switches to the saved value.
  */
 export function useStoredState<T>(key: string, initialValue: T) {
-  const item = useSyncExternalStore(subscribe, () => readItem(key), () => null);
+  const item = useSyncExternalStore(
+    subscribe,
+    () => readItem(key),
+    () => null
+  );
   const value = useMemo(() => parseItem(item, initialValue), [item, initialValue]);
-  const setValue = useCallback((newValue: T) => writeItem(key, JSON.stringify(newValue)), [key]);
+  const setValue = useCallback(
+    (newValue: T) => {
+      writeItem(key, JSON.stringify(newValue));
+    },
+    [key]
+  );
 
   return [value, setValue] as const;
 }

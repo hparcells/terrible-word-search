@@ -31,13 +31,34 @@ function OptionsForm({ options, onChange }: OptionsFormProps) {
   return (
     <>
       <div>
-        <span>Word: <input type='text' value={word} onChange={handleWordChange} /></span>
+        <span>
+          Word:{' '}
+          <input
+            type='text'
+            value={word}
+            onChange={handleWordChange}
+          />
+        </span>
       </div>
       <div>
-        <span>Width: <input type='number' value={size.width} onChange={handleWidthChange} /></span>
+        <span>
+          Width:{' '}
+          <input
+            type='number'
+            value={size.width}
+            onChange={handleWidthChange}
+          />
+        </span>
       </div>
       <div>
-        <span>Height: <input type='number' value={size.height} onChange={handleHeightChange} /></span>
+        <span>
+          Height:{' '}
+          <input
+            type='number'
+            value={size.height}
+            onChange={handleHeightChange}
+          />
+        </span>
       </div>
     </>
   );

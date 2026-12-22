@@ -8,7 +8,9 @@ function LetterGrid({ grid }: LetterGridProps) {
       <tbody>
         {grid.map((row, rowIndex) => (
           <tr key={rowIndex}>
-            {row.map((letter, letterIndex) => <td key={letterIndex}>{letter}</td>)}
+            {row.map((letter, letterIndex) => (
+              <td key={letterIndex}>{letter}</td>
+            ))}
           </tr>
         ))}
       </tbody>

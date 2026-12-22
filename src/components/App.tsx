@@ -42,8 +42,8 @@ function App() {
       });
 
       setWordsearch({ word, wordsearch: grid });
-    }catch(error) {
-      setError(error instanceof Error ? error.message : String(error));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : String(caught));
     }
 
     setIsGenerating(false);
@@ -51,14 +51,14 @@ function App() {
   function handleExport() {
     const domNode = document.getElementById('wordsearch');
 
-    if(domNode) {
+    if (domNode) {
       toBlob(domNode, {
         height: domNode.clientHeight,
         backgroundColor: '#ffffff',
         // Export at the same size on every screen.
         pixelRatio: 1
       }).then((blob) => {
-        if(blob) {
+        if (blob) {
           saveAs(blob, `${options.word.toLowerCase()}.png`);
         }
       });
@@ -67,10 +67,27 @@ function App() {
 
   return (
     <div>
-      <OptionsForm options={options} onChange={setOptions} />
-      <ActionButtons isGenerating={isGenerating} onGenerate={handleGenerate} onExport={handleExport} />
-      {error ? <p id='error' role='alert'>{error}</p> : null}
-      <WordSearchDisplay word={wordsearch.word} grid={wordsearch.wordsearch} />
+      <OptionsForm
+        options={options}
+        onChange={setOptions}
+      />
+      <ActionButtons
+        isGenerating={isGenerating}
+        onGenerate={handleGenerate}
+        onExport={handleExport}
+      />
+      {error ? (
+        <p
+          id='error'
+          role='alert'
+        >
+          {error}
+        </p>
+      ) : null}
+      <WordSearchDisplay
+        word={wordsearch.word}
+        grid={wordsearch.wordsearch}
+      />
     </div>
   );
 }

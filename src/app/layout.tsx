@@ -1,11 +1,11 @@
 import { ReactNode } from 'react';
 import { Metadata, Viewport } from 'next';
-import { Cutive_Mono } from 'next/font/google';
+import { Cutive_Mono as cutiveMonoFont } from 'next/font/google';
 import { GoogleAnalytics } from '@next/third-parties/google';
 
 import '../styles/index.css';
 
-const cutiveMono = Cutive_Mono({
+const cutiveMono = cutiveMonoFont({
   weight: '400',
   subsets: ['latin'],
   display: 'swap',
@@ -58,7 +58,10 @@ const googleAnalyticsId = process.env.NEXT_PUBLIC_GA_ID;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang='en' className={cutiveMono.variable}>
+    <html
+      lang='en'
+      className={cutiveMono.variable}
+    >
       <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>
         {children}
