@@ -1,4 +1,3 @@
-import React from 'react';
 import { capitalize } from '@reverse/string';
 
 import LetterGrid from './LetterGrid';

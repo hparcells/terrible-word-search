@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import ReactGA from 'react-ga';
-import domToImage from 'dom-to-image';
+'use client';
+
+import { useState } from 'react';
+import { toBlob } from 'html-to-image';
 import { saveAs } from 'file-saver';
 
 import ActionButtons from './ActionButtons';
@@ -10,8 +11,6 @@ import WordSearchDisplay from './WordSearchDisplay';
 import { defaultWordSearch } from '../utils/default-word-search';
 import { useStoredState } from '../utils/use-stored-state';
 import { generateTerribleWordSearch } from '../utils/word-search-generator';
-
-import '../styles/index.css';
 
 const defaultOptions: Options = {
   word: '',
@@ -44,7 +43,7 @@ function App() {
 
       setWordsearch({ word, wordsearch: grid });
     }catch(error) {
-      setError(error.message);
+      setError(error instanceof Error ? error.message : String(error));
     }
 
     setIsGenerating(false);
@@ -53,12 +52,15 @@ function App() {
     const domNode = document.getElementById('wordsearch');
 
     if(domNode) {
-      domToImage.toBlob(domNode as Node, {
-        // width: domNode.clientWidth,
+      toBlob(domNode, {
         height: domNode.clientHeight,
-        bgcolor: '#ffffff'
+        backgroundColor: '#ffffff',
+        // Export at the same size on every screen.
+        pixelRatio: 1
       }).then((blob) => {
-        saveAs(blob, `${options.word.toLowerCase()}.png`)
+        if(blob) {
+          saveAs(blob, `${options.word.toLowerCase()}.png`);
+        }
       });
     }
   }
@@ -72,8 +74,5 @@ function App() {
     </div>
   );
 }
-
-ReactGA.initialize('UA-134185568-6');
-ReactGA.pageview('/');
 
 export default App;
