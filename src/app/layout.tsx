@@ -61,7 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang='en'
       className={cutiveMono.variable}
     >
-      <body className='bg-neutral-300 p-2'>
+      <body className='bg-stone-100 text-stone-900'>
         <noscript>You need to enable JavaScript to run this app.</noscript>
         {children}
         {googleAnalyticsId ? <GoogleAnalytics gaId={googleAnalyticsId} /> : null}

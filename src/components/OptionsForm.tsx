@@ -14,6 +14,10 @@ interface OptionsFormProps {
   onChange: (options: Options) => void;
 }
 
+const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-stone-700';
+const inputClasses =
+  'h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-base font-normal text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-2 focus:-outline-offset-1 focus:outline-stone-900';
+
 function OptionsForm({ options, onChange }: OptionsFormProps) {
   const { word, size } = options;
 
@@ -29,29 +33,32 @@ function OptionsForm({ options, onChange }: OptionsFormProps) {
   }
 
   return (
-    <div className='flex flex-col items-start gap-1'>
-      <label>
-        Word:{' '}
+    <div className='grid grid-cols-2 gap-4'>
+      <label className={`${labelClasses} col-span-2`}>
+        Word
         <input
-          className='w-44 rounded border border-neutral-500 bg-white px-1'
+          className={inputClasses}
           type='text'
+          placeholder='KAYAK'
+          autoComplete='off'
+          spellCheck={false}
           value={word}
           onChange={handleWordChange}
         />
       </label>
-      <label>
-        Width:{' '}
+      <label className={labelClasses}>
+        Width
         <input
-          className='w-44 rounded border border-neutral-500 bg-white px-1'
+          className={inputClasses}
           type='number'
           value={size.width}
           onChange={handleWidthChange}
         />
       </label>
-      <label>
-        Height:{' '}
+      <label className={labelClasses}>
+        Height
         <input
-          className='w-44 rounded border border-neutral-500 bg-white px-1'
+          className={inputClasses}
           type='number'
           value={size.height}
           onChange={handleHeightChange}

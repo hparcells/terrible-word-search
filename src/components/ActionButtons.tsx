@@ -4,19 +4,22 @@ interface ActionButtonsProps {
   onExport: () => void;
 }
 
+const buttonClasses =
+  'h-11 w-full cursor-pointer rounded-lg px-4 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900';
+
 function ActionButtons({ isGenerating, onGenerate, onExport }: ActionButtonsProps) {
   return (
-    <div className='mt-2 flex gap-1'>
+    <div className='flex flex-col gap-2'>
       <button
         onClick={onGenerate}
         disabled={isGenerating}
-        className='rounded border border-neutral-500 bg-neutral-100 px-2 py-0.5 enabled:cursor-pointer enabled:hover:bg-white disabled:opacity-50'
+        className={`${buttonClasses} bg-stone-900 text-white hover:bg-stone-700 disabled:cursor-wait disabled:bg-stone-500`}
       >
         {isGenerating ? 'Generating...' : 'Generate'}
       </button>
       <button
         onClick={onExport}
-        className='rounded border border-neutral-500 bg-neutral-100 px-2 py-0.5 enabled:cursor-pointer enabled:hover:bg-white disabled:opacity-50'
+        className={`${buttonClasses} border border-stone-300 bg-white hover:bg-stone-100`}
       >
         Export as Image
       </button>

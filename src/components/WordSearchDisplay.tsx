@@ -11,12 +11,12 @@ interface WordSearchDisplayProps {
 
 function WordSearchDisplay({ word, grid, isSolutionShown }: WordSearchDisplayProps) {
   return (
-    <div className='m-4 overflow-x-auto'>
-      <div className='mx-auto w-fit bg-white'>
+    <div className='overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm'>
+      <div className='mx-auto w-fit sm:p-4'>
         {/* This element is what gets exported as an image. */}
         <div
           id='wordsearch'
-          className='flex flex-col items-center gap-4 p-4 font-cutive'
+          className='flex flex-col items-center gap-4 p-4 font-cutive text-black'
         >
           {grid.length === 0 ? null : <p>{capitalize(word.toLowerCase())} word search.</p>}
           <div className='relative'>
