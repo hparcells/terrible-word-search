@@ -20,7 +20,7 @@ Results of this could be the Kayak Word Search.
 ## Development
 1. Use the Node version in `.nvmrc`, and run `npm install`.
 2. Run `npm run dev` and go to http://localhost:3000/.
-3. Run `npm run lint` to check the code, and `npm run build` to create the static site in `build`. Preview it with `npm start`.
+3. Run `npm run lint` to check the code, `npm test` to run the tests, and `npm run build` to create the static site in `build`. Preview it with `npm start`.
 
 To use Google Analytics, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_GA_ID`.
 

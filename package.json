@@ -15,12 +15,14 @@
     "dev": "next dev -p 8000",
     "build": "next build",
     "start": "npx serve@latest build",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "jest"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/file-saver": "^2.0.7",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -28,6 +30,7 @@
     "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
+    "jest": "^30.5.2",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5"
